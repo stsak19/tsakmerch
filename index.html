@@ -338,7 +338,7 @@ dialog::backdrop{background:rgba(18,14,10,.5)}
   </div>
 </header>
 
-<div class="hint" id="hint">Σύρε στο πλάι για να ψάξεις, πάνω ή κάτω για την άλλη κρεμάστρα. Κλικ στο ρούχο για να το βγάλεις<span class="k">, ή πάτα <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> και <kbd>Enter</kbd></span></div>
+<div class="hint" id="hint">Κλικ στη μπλούζα για να τη δεις από κοντά<span class="k">, ή πάτα <kbd>Enter</kbd></span></div>
 <div class="lift glass" id="lift" role="group" aria-label="Κρεμάστρες"></div>
 <div class="tip" id="tip" aria-hidden="true"></div>
 
@@ -350,7 +350,7 @@ dialog::backdrop{background:rgba(18,14,10,.5)}
       <button class="take" id="take" type="button">Δες το</button>
       <button class="arrow" id="next" type="button" aria-label="Επόμενο ρούχο"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
     </div>
-    <div class="minirail" id="minirail" role="group" aria-label="Όλα τα ρούχα, στις δύο κρεμάστρες"></div>
+    <div class="minirail" id="minirail" role="group" aria-label="Όλα τα ρούχα"></div>
   </div>
 </div>
 
@@ -428,33 +428,12 @@ function kremastraMain(PHOTOS){
 'use strict';
 /* ------------------------------------------------------------------ data */
 const CATS = [
-  {key:'tank',  name:'Αμάνικα', rack:0},
-  {key:'hoodie',name:'Hoodies', rack:0},
-  {key:'tee',   name:'Κοντομάνικα', rack:0},
-  {key:'pants', name:'Φόρμες', rack:1},
-  {key:'shorts',name:'Σορτς', rack:1}
+  {key:'tee',   name:'Κοντομάνικα', rack:0}
 ];
-// two rails, one above the other: the camera rides down a storey to the lower one
-const RACKS = [{name:'Μπλούζες'},{name:'Παντελόνια'}];
-// One design (the owner's STATHIS panther) on three garments, in several colours. Prices and fabric details are placeholders.
+// one rail, one garment: the owner's black STATHIS tee (his own photos, front and back). Price and fabric details are placeholders.
+const RACKS = [{name:'Μπλούζες'}];
 const RAW = [
-  {cat:0,name:'Αμάνικο STATHIS Πάνθηρας · Μαύρο',color:'#151515',ink:'#f2f2f2',print:'stathis',price:24,comp:'100% βαμβάκι',gsm:190,fit:'Κανονική',desc:'Αμάνικο σε μαύρο, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:0,name:'Αμάνικο STATHIS Πάνθηρας · Λευκό',color:'#f1efe9',ink:'#141414',print:'stathis',price:24,comp:'100% βαμβάκι',gsm:190,fit:'Κανονική',desc:'Αμάνικο σε λευκό, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:0,name:'Αμάνικο STATHIS Πάνθηρας · Μπορντό',color:'#6e1f2a',ink:'#f2ece2',print:'stathis',price:24,comp:'100% βαμβάκι',gsm:190,fit:'Κανονική',desc:'Αμάνικο σε μπορντό, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:0,name:'Αμάνικο STATHIS Πάνθηρας · Χακί',color:'#55603f',ink:'#efe9d6',print:'stathis',price:24,comp:'100% βαμβάκι',gsm:190,fit:'Κανονική',desc:'Αμάνικο σε χακί, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:1,name:'Hoodie STATHIS Πάνθηρας · Μαύρο',color:'#151515',ink:'#f2f2f2',print:'stathis',price:55,comp:'80% βαμβάκι · 20% πολυεστέρας',gsm:340,fit:'Κανονική',desc:'Φούτερ με κουκούλα σε μαύρο, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:1,name:'Hoodie STATHIS Πάνθηρας · Γκρι μελανζέ',color:'#9a9b9e',ink:'#141414',print:'stathis',price:55,comp:'80% βαμβάκι · 20% πολυεστέρας',gsm:340,fit:'Κανονική',desc:'Φούτερ με κουκούλα σε γκρι μελανζέ, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:1,name:'Hoodie STATHIS Πάνθηρας · Μπορντό',color:'#6e1f2a',ink:'#f2ece2',print:'stathis',price:55,comp:'80% βαμβάκι · 20% πολυεστέρας',gsm:340,fit:'Κανονική',desc:'Φούτερ με κουκούλα σε μπορντό, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:1,name:'Hoodie STATHIS Πάνθηρας · Navy',color:'#1e2a45',ink:'#eeeae0',print:'stathis',price:55,comp:'80% βαμβάκι · 20% πολυεστέρας',gsm:340,fit:'Κανονική',desc:'Φούτερ με κουκούλα σε navy, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:2,name:'T-shirt STATHIS Πάνθηρας · Μαύρο',color:'#111111',ink:'#f2f2f2',print:'none',photo:'stathisFront',photoBack:'stathisBack',price:29,comp:'100% βαμβάκι',gsm:240,fit:'Oversized',desc:'Μαύρο oversized μπλουζάκι με μικρό λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:2,name:'T-shirt STATHIS Πάνθηρας · Λευκό',color:'#f1efe9',ink:'#141414',print:'stathis',price:29,comp:'100% βαμβάκι',gsm:240,fit:'Κανονική',desc:'Μπλουζάκι σε λευκό, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:2,name:'T-shirt STATHIS Πάνθηρας · Μπορντό',color:'#6e1f2a',ink:'#f2ece2',print:'stathis',price:29,comp:'100% βαμβάκι',gsm:240,fit:'Κανονική',desc:'Μπλουζάκι σε μπορντό, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:2,name:'T-shirt STATHIS Πάνθηρας · Χακί',color:'#55603f',ink:'#efe9d6',print:'stathis',price:29,comp:'100% βαμβάκι',gsm:240,fit:'Κανονική',desc:'Μπλουζάκι σε χακί, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  {cat:2,name:'T-shirt STATHIS Πάνθηρας · Άμμος',color:'#d6c19c',ink:'#141414',print:'stathis',price:29,comp:'100% βαμβάκι',gsm:240,fit:'Κανονική',desc:'Μπλουζάκι σε άμμος, με το λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'},
-  ...[['Μαύρο','#151515','#f2f2f2'],['Γκρι μελανζέ','#9a9b9e','#141414'],['Μπορντό','#6e1f2a','#f2ece2'],['Navy','#1e2a45','#eeeae0'],['Χακί','#55603f','#efe9d6']].map(([n,color,ink])=>(
-    {cat:3,name:'Φόρμα STATHIS Πάνθηρας · '+n,color,ink,print:'stathis',price:45,comp:'80% βαμβάκι · 20% πολυεστέρας',gsm:320,fit:'Κανονική',desc:`Φόρμα με λάστιχο στον αστράγαλο σε ${n.toLowerCase()}, με το λογότυπο STATHIS στον μηρό και τον πάνθηρα πίσω στο πόδι.`})),
-  ...[['Μαύρο','#151515','#f2f2f2'],['Γκρι μελανζέ','#9a9b9e','#141414'],['Μπορντό','#6e1f2a','#f2ece2'],['Άμμος','#d6c19c','#141414']].map(([n,color,ink])=>(
-    {cat:4,name:'Σορτς STATHIS Πάνθηρας · '+n,color,ink,print:'stathis',price:28,comp:'80% βαμβάκι · 20% πολυεστέρας',gsm:280,fit:'Κανονική',desc:`Σορτς σε ${n.toLowerCase()}, με το λογότυπο STATHIS στον μηρό και τον πάνθηρα πίσω στο πόδι.`}))
+  {cat:0,name:'T-shirt STATHIS Πάνθηρας · Μαύρο',color:'#111111',ink:'#f2f2f2',print:'none',photo:'stathisFront',photoBack:'stathisBack',price:29,comp:'100% βαμβάκι',gsm:240,fit:'Oversized',desc:'Μαύρο oversized μπλουζάκι με μικρό λογότυπο STATHIS μπροστά και τον πάνθηρα στην πλάτη.'}
 ];
 const SIZES = ['XS','S','M','L','XL','XXL'];
 const COLOR_SLUG={'Μαύρο':'mavro','Λευκό':'lefko','Μπορντό':'bornto','Χακί':'haki','Γκρι μελανζέ':'gkri','Navy':'navy','Άμμος':'ammos'};
@@ -801,19 +780,13 @@ function noiseCanvas(w,h,baseHex,amp,fn){ const c=document.createElement('canvas
 const wallTex=new THREE.CanvasTexture(noiseCanvas(512,512,'#cdc5b8',10,(g,w,h)=>{ for(let i=0;i<60;i++){ g.fillStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?240:80},220,.025)`; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,20+Math.random()*80,0,7); g.fill(); } }));
 wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping; wallTex.repeat.set(8,3.2); wallTex.encoding=THREE.sRGBEncoding;
 const LEVEL=3; // height of one storey
-const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,9.6),new THREE.MeshPhongMaterial({map:wallTex,specular:0x000000,shininess:1}));
-wall.position.set(0,1.2,-0.62); wall.receiveShadow=true; scene.add(wall);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,6),new THREE.MeshPhongMaterial({map:wallTex,specular:0x000000,shininess:1}));
+wall.position.set(0,3,-0.62); wall.receiveShadow=true; scene.add(wall);
 const skirting=new THREE.Mesh(new THREE.BoxGeometry(40,.09,.02),new THREE.MeshStandardMaterial({color:0xe8e1d5,roughness:.6})); skirting.position.set(0,.045,-0.61); scene.add(skirting);
-{ const s2=skirting.clone(); s2.position.y-=LEVEL; scene.add(s2); }
 const floorTex=new THREE.CanvasTexture(noiseCanvas(512,512,'#8f6b4a',14,(g,w,h)=>{ const rows=8; for(let r=0;r<rows;r++){ const y=r*h/rows; let x=-Math.random()*200; while(x<w){ const L=160+Math.random()*220; g.fillStyle=`hsl(${26+Math.random()*6},${32+Math.random()*10}%,${32+Math.random()*10}%)`; g.fillRect(x,y,L,h/rows); g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(x,y,2,h/rows); for(let k=0;k<6;k++){ g.fillStyle='rgba(0,0,0,.06)'; g.fillRect(x, y+Math.random()*h/rows, L, 1);} x+=L; } g.fillStyle='rgba(0,0,0,.4)'; g.fillRect(0,y,w,2);} }));
-floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(10,.63); floorTex.encoding=THREE.sRGBEncoding; floorTex.anisotropy=ANISO;
-// the upper storey is a gallery along the wall; the camera rides down past its edge to the storey below
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,2.1),new THREE.MeshPhongMaterial({map:floorTex,specular:0x2a2520,shininess:18}));
-floor.rotation.x=-Math.PI/2; floor.position.z=.35; floor.receiveShadow=true; scene.add(floor);
-{ const slab=new THREE.Mesh(new THREE.BoxGeometry(40,.26,2.1),new THREE.MeshPhongMaterial({color:0x4a3f35,specular:0x000000,shininess:1})); slab.position.set(0,-.132,.35); scene.add(slab);
-  const t2=floorTex.clone(); t2.needsUpdate=true; t2.repeat.set(10,3);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,10),new THREE.MeshPhongMaterial({map:t2,specular:0x2a2520,shininess:18}));
-  ground.rotation.x=-Math.PI/2; ground.position.set(0,-LEVEL,3); ground.receiveShadow=true; scene.add(ground); }
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(10,3); floorTex.encoding=THREE.sRGBEncoding; floorTex.anisotropy=ANISO;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,10),new THREE.MeshPhongMaterial({map:floorTex,specular:0x2a2520,shininess:18}));
+floor.rotation.x=-Math.PI/2; floor.position.z=3; floor.receiveShadow=true; scene.add(floor);
 // the owner's snake-and-dagger sprayed on the wall behind each rail (paint only, see tools/graffiti.py)
 function graffiti(x,y,hgt){ const img=PHOTOS && PHOTOS.graffiti; if(!img) return;
   const t=new THREE.Texture(img); t.needsUpdate=true; t.anisotropy=ANISO;
@@ -1021,7 +994,7 @@ function sharpenNext(){ const c=clamp(Math.round(f),LO,HI); let best=null, bd=1e
   return best ? sharpen(best) : false; }
 
 /* ------------------------------------------------------------------ state & targets */
-let f=-1.2, fV=0, fT=3; // continuous focus index; start off-screen and glide in
+let f=-1.2, fV=0, fT=RK[0].f; // continuous focus index; start off-screen and glide in
 let dragging=false, carried=-1;
 let last=performance.now(), running=false, calm=0, awakeUntil=0, slow=0, slowSum=0, warm=0, sharpTick=0; // drawing loop state (see frame())
 const STILL=/[?&]still\b/.test(location.search);
@@ -1332,6 +1305,10 @@ railEl.addEventListener('pointerup',()=>{ scrubbing=false; });
 railEl.addEventListener('pointercancel',()=>{ scrubbing=false; });
 
 syncRack();
+// with a single rail, category or garment, the controls for moving between them have nothing to do
+if(RACKS.length<2) liftEl.style.display='none';
+if(CATS.length<2) tabsEl.style.display='none';
+if(N<2){ railEl.style.display='none'; $('prev').style.display='none'; $('next').style.display='none'; }
 const fName=$('fName'), fSub=$('fSub');
 function updateUI(){
   const i = carried>=0 ? carried : clamp(Math.round(f),LO,HI);
@@ -1569,16 +1546,13 @@ if(STILL){ // for screenshots: time advances only when asked (window.kremastraSt
 setTimeout(()=>document.getElementById('loading').classList.add('done'),120);
 }
 (function(){
-  const SRC={teeFront:'img/tee-front.webp',teeBack:'img/tee-back.webp',tankFront:'img/tank-front.webp',tankBack:'img/tank-back.webp',
-    hoodieFront:'img/hoodie-front.webp',hoodieBack:'img/hoodie-back.webp',artLogo:'img/art-logo.webp',artPanther:'img/art-panther.webp',
-    pantsFront:'img/pants-front.webp',pantsBack:'img/pants-back.webp',shortsFront:'img/shorts-front.webp',shortsBack:'img/shorts-back.webp',graffiti:'img/graffiti.webp',
-    stathisFront:'img/stathis-front.webp',stathisBack:'img/stathis-back.webp'};
+  const SRC={stathisFront:'img/stathis-front.webp',stathisBack:'img/stathis-back.webp',graffiti:'img/graffiti.webp'};
   const load=u=>new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=u; });
   let got=0; const total=Object.keys(SRC).length, bar=document.getElementById('loadBar');
   const photos=Promise.all(Object.entries(SRC).map(([k,u])=>load(u).then(im=>{ bar.style.setProperty('--p',++got/total); return [k,im]; }))).then(list=>{
     const P=Object.fromEntries(list);
     // file:// pages can't read pixels back from images; then keep the drawn garments
-    try{ const c=document.createElement('canvas'); c.width=c.height=2; const g=c.getContext('2d'); g.drawImage(P.teeFront,0,0,2,2); g.getImageData(0,0,1,1); }
+    try{ const c=document.createElement('canvas'); c.width=c.height=2; const g=c.getContext('2d'); g.drawImage(P.stathisFront,0,0,2,2); g.getImageData(0,0,1,1); }
     catch(e){ console.warn('Οι φωτογραφίες θέλουν server (όχι file://). Δείχνω τα ζωγραφιστά ρούχα.'); return null; }
     return P;
   }).catch(()=>null);
